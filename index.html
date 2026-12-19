@@ -1,35 +1,40 @@
 ﻿<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Frostforge · Warmane raid planner</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>霜铸 · 装备比较</title>
 <link rel="stylesheet" href="style.css">
-<main>
-<header><b>❖ &nbsp; FROSTFORGE</b><small>WARMANE &nbsp; / &nbsp; WOTLK 3.3.5</small></header>
-<h1>Raid planner</h1>
-<p>Explore a level 80 build and compare upgrades for your next raid.</p>
-<label>Warmane profile URL (optional)<input id="url" type="url" placeholder="https://armory.warmane.com/character/Search/Icecrown/profile"></label><form id="lookup">
-<label>Character<input id="who" required maxlength="12" pattern="[A-Za-z]{2,12}" value="Search"></label>
-<label>Realm<select id="realm"><option>Icecrown<option>Lordaeron<option>Blackrock<option>Onyxia</select></label>
-<button id="go">Open profile ↗</button>
-</form>
-<details id="importer"><summary>Import a character snapshot</summary>
-<p>Open the profile above. Press Ctrl+U in that tab and paste the page source here, or choose the saved HTML file. A profile URL alone needs the optional lookup service.</p>
-<textarea id="raw" aria-label="Profile HTML" placeholder="Paste Warmane page source here"></textarea>
-<input type="file" id="file" accept=".html,.htm,text/html" aria-label="Snapshot file"><button id="apply">Load snapshot</button></details>
-<p role="status" id="status"></p>
-<section>
-<small id="source"></small><h2 id="hero"></h2>
-<div class="row"><label>Class<select id="kind"></select></label><label>Specialization<select id="spec"></select></label><label>Role<select id="role"></select></label></div>
-<p id="note"></p><div id="stats"></div>
-<details id="inventory"><summary>Equipped items &amp; enhancements</summary><div id="gear"></div></details>
+</head>
+<body>
+<header><div class="wrap">
+<svg viewBox="0 0 48 48" width="40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M24 2 43 12 43 32 24 46 5 32 5 12Z" opacity=".5"/>
+<path d="m24 7 4 8-2 13h-4l-2-13Z" fill="currentColor"/>
+<path d="m13 24 5 5h12l5-5M24 29v9m-3-1h6"/></svg>
+<b>霜铸</b><span>FROSTFORGE</span><small>巫妖王之怒 &nbsp; 3.3.5</small>
+</div></header>
+<main class="wrap">
+<h1>装备比较</h1>
+<p>选择职业与天赋，输入两件装备的属性，查看换装后的变化。</p>
+<section class="setup" aria-label="角色设置">
+<label>职业<select id="kind"></select></label>
+<label>天赋专精<select id="spec"></select></label>
+<label>角色定位<select id="role"></select></label>
 </section>
-<div class="grid">
-<section><small>01 &nbsp; / &nbsp; BUILD GUIDE</small><h2 id="build"></h2><p id="priority"></p><h3>Gear to compare</h3><div id="suggest"></div></section>
-<section><small>02 &nbsp; / &nbsp; UPGRADE PREVIEW</small><h2>Gems &amp; enchants</h2>
-<label>Gem<select id="gem"></select></label><label>Empty sockets to fill<input type="number" min="0" max="30" value="1" id="count"></label>
-<label>Wrist enchant<select id="wrist"></select></label>
-<output id="gain" aria-live="polite"></output>
-<p>Raw bonuses for empty slots. Excludes socket bonuses, buffs, talents and replaced effects.</p></section></div>
-<footer>Independent PvE guide · <a href="https://armory.warmane.com/">Warmane Armory</a> · Gear examples assume ICC access. Check hit, defense, set bonuses and meta requirements before swapping. No DPS or healing simulation.</footer>
-</main><script src="sample.js"></script><script src="app.js"></script></html>
-
-
+<section class="compare" aria-label="装备属性对比">
+<div class="toolbar"><b id="title"></b><div><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
+<div class="row names">
+<span>装备名称</span>
+<input id="a" aria-label="当前装备名称" placeholder="当前装备" maxlength="50">
+<input id="b" aria-label="候选装备名称" placeholder="候选装备" maxlength="50">
+<button id="swap" title="交换两件装备">⇄ 交换</button>
+</div>
+<div class="row labels"><span>属性</span><span>当前装备 A</span><span>候选装备 B</span><span>变化 B − A</span></div>
+<div id="rows"></div>
+<div class="summary" aria-live="polite" id="summary"></div>
+</section>
+<p class="hint">只比较装备面板数值，空白按 0 计算。切换专精会调整属性顺序，已输入的数据会保留。示例为虚构装备。</p>
+</main>
+<script src="app.js"></script>
+</body></html>

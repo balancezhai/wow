@@ -3,7 +3,7 @@ deploy-pages:
   image: alpine:3.22
   script:
     - mkdir -p public
-    - cp index.html style.css sample.js app.js public/
+    - cp index.html style.css app.js public/
   pages:
     publish: public
   rules:

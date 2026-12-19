@@ -1,19 +1,9 @@
-﻿# Frostforge
+﻿# 霜铸 · 装备比较
 
-Open index.html to try the level 80 Wrath PvE planner. The initial snapshot uses public equipment and profile fields from [Search on Icecrown](https://armory.warmane.com/character/Search/Icecrown/profile). No account login is needed.
+打开 index.html 即可使用。页面使用原生 HTML、CSS 和 JavaScript，所有计算都在浏览器本地完成。
 
-## Import
+支持巫妖王之怒 3.3.5 的 10 个职业和 30 个天赋专精。选择专精后，页面会显示对应的角色定位。野性战斗和死亡骑士专精可在输出与坦克之间切换。
 
-Paste a Warmane profile URL or enter a character and realm. Open the profile, view its page source (Ctrl+U in Edge), copy all, and paste into the import panel. The parser reads text locally and never inserts imported markup. Warmane markup changes, missing stats, or a challenge page can prevent import.
+输入两件装备的面板属性，差值为候选装备减去当前装备。切换角色设置只调整属性顺序。示例数据为虚构数值，载入示例会替换当前输入。刷新页面会重置输入。
 
-The displayed stats reflect the equipped profile. The two builds can share gear. Guides use the dominant talent tree and selected role, without evaluating individual talent ranks or computing caps. Gem and wrist enchant totals assume empty slots. Item names are bundled for the example gear only. Other items link by ID. Gem and enchant IDs are Warmane effect IDs.
-
-## Hosting
-
-Push this project to the default branch of a GitLab repository with Pages and a CI runner enabled. The Pages job publishes only the four static site files. Keep the existing GitHub origin separate.
-
-For automatic lookup, deploy worker.js separately as a Cloudflare module worker and set proxy in app.js to its HTTPS origin without a trailing slash. The worker is public. Configure request limits before opening it to public traffic. Warmane may throttle or block requests. The manual importer remains available.
-
-## Tests
-
-Serve this directory locally and open test.html in a browser. The test exercises the sample, talent switches, class guides, bonus calculations and invalid input.
+打开 test.html 可运行浏览器测试。GitLab Pages 流水线只发布 index.html、style.css 和 app.js。

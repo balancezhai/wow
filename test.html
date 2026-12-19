@@ -1,24 +1,37 @@
-﻿<!doctype html><meta charset="utf-8"><iframe src="index.html"></iframe><pre>Waiting</pre>
+﻿<!doctype html><meta charset="utf-8"><iframe src="index.html" width="360"></iframe><pre>Waiting</pre>
 <script>
 document.querySelector("iframe").onload=function(){
- const w=this.contentWindow, get=id=>w.document.getElementById(id);
- const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
- try{
- assert(get("spec").selectedOptions[0].text.includes("54 / 17 / 0"),"Discipline");
- assert(get("gear").children.length===18,"inventory");
- assert(get("gain").textContent==="+53 Spell power","spell power");
- get("spec").value="Shadow";w.changeSpec();
- assert(get("stats").textContent.includes("10.45%"),"spell hit");
- for(const c of get("kind").options){
- get("kind").value=c.value;w.changeClass();
- for(const s of get("spec").options){
- get("spec").value=s.value;w.changeSpec();
- assert(get("priority").textContent.length>15,"guide "+s.value);
- }}
- get("kind").value="Paladin";w.changeClass();get("spec").value="Protection";w.changeSpec();
- get("count").value=2;w.preview();assert(get("gain").textContent==="+100 Stamina","tank");
- get("raw").value="invalid";get("apply").click();assert(get("status").textContent,"invalid");
- document.querySelector("pre").textContent="PASS";
- }catch(e){document.querySelector("pre").textContent=e.stack}
+  const d=this.contentDocument, get=id=>d.getElementById(id);
+  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+  const set=(id,value)=>{get(id).value=value;get(id).onchange()};
+  try{
+    assert(d.documentElement.scrollWidth<=360,"mobile overflow");
+    const delta=()=>d.querySelector("output").value;
+    assert(delta()==="+16","sample");
+    get("swap").click();
+    assert(delta()==="-16","swap");
+    get("clear").click();
+    const input=d.querySelector("#rows input");
+    input.value=75;input.oninput();
+    assert(delta()==="-75","input");
+    let count=0;
+    for(const c of get("kind").options){
+      set("kind",c.value);
+      for(const s of get("spec").options){
+        set("spec",s.value);
+        for(const r of get("role").options){
+          set("role",r.value);
+          assert(get("rows").children.length===20 && input.value==="75","preserve");
+          count++;
+        }
+      }
+    }
+    assert(count===34,"roles");
+    set("kind","德鲁伊");set("spec","野性战斗");set("role","坦克");
+    assert(get("rows").firstChild.firstChild.textContent==="耐力","tank");
+    set("kind","牧师");get("demo").click();
+    assert(delta()==="+16" && get("role").value==="治疗","healer");
+    document.querySelector("pre").textContent="PASS";
+  }catch(e){document.querySelector("pre").textContent=e.stack}
 };
 </script>

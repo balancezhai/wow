@@ -1,177 +1,108 @@
-﻿const proxy = ""; // Optional deployed worker URL
-const $ = id => document.getElementById(id);
+﻿const $ = id => document.getElementById(id);
 const classes = {
- Priest:["Discipline","Holy","Shadow"], Paladin:["Holy","Protection","Retribution"],
- Warrior:["Arms","Fury","Protection"], "Death Knight":["Blood","Frost","Unholy"],
- Druid:["Balance","Feral Combat","Restoration"], Shaman:["Elemental","Enhancement","Restoration"],
- Hunter:["Beast Mastery","Marksmanship","Survival"], Mage:["Arcane","Fire","Frost"],
- Warlock:["Affliction","Demonology","Destruction"], Rogue:["Assassination","Combat","Subtlety"]
+  战士:["武器","狂怒","防护"], 圣骑士:["神圣","防护","惩戒"],
+  猎人:["野兽控制","射击","生存"], 潜行者:["刺杀","战斗","敏锐"],
+  牧师:["戒律","神圣","暗影"], 死亡骑士:["鲜血","冰霜","邪恶"],
+  萨满祭司:["元素","增强","恢复"], 法师:["奥术","火焰","冰霜"],
+  术士:["痛苦","恶魔学识","毁灭"], 德鲁伊:["平衡","野性战斗","恢复"]
 };
-const gems = {
- "Runed Cardinal Ruby":["Spell power",23], "Quick King's Amber":["Haste rating",20],
- "Brilliant King's Amber":["Intellect",20], "Rigid King's Amber":["Hit rating",20],
- "Bold Cardinal Ruby":["Strength",20], "Delicate Cardinal Ruby":["Agility",20],
- "Fractured Cardinal Ruby":["Armor penetration rating",20],
- "Bright Cardinal Ruby":["Attack power",40], "Solid Majestic Zircon":["Stamina",30],
- None:["",0]
-};
-const enchants = {"Superior Spellpower":["Spell power",30],"Greater Assault":["Attack power",50],
- "Major Stamina":["Stamina",40],None:["",0]};
-const names = new Map(sample.equipment.map(i=>[i.item,i.name]));
-let player;
-function options(id,values){
- $(id).replaceChildren(...values.map(v=>new Option(v,v)));
-}
-function link(label,url){
- const a=document.createElement("a");
- a.textContent=label;
- a.href="https://www.wowhead.com/wotlk/"+url;
- a.target="_blank";
- a.rel="noopener";
- return a;
-}
-function parseProfile(html){
- const name=html.match(/class="name">\s*([a-z]+)/i)?.[1];
- const level=html.match(/Level\s+(\d+)\s+([a-z ]+),\s*([a-z]+)/i);
- const kind=Object.keys(classes).find(k=>level?.[2].endsWith(k));
- if(!name || !kind || level[1]!=="80") throw Error("Use the full source of a level 80 Warmane profile.");
- const talents=[...html.matchAll(/([A-Za-z ]+?)\s*<span class="value">(\d+\s*\/\s*\d+\s*\/\s*\d+)<\/span>/g)]
- .map(m=>({tree:m[1].trim(),points:m[2]}));
- const items=[...html.matchAll(/rel="item=(\d+)([^"]*)"/g)].map(([,id,details])=>{
-   const params=new URLSearchParams(details.replaceAll("&amp;","&"));
-   return {id,enchant:Number(params.get("ench"))||0,gems:(params.get("gems")||"").split(":").map(Number).filter(Boolean)};
- });
- const stats={};
- for(const [,key,value] of html.matchAll(/^\s*([A-Z][a-z ]+): ([\d.]+%?)/gm)){
-   (stats[key]??=[]).push(value);
- }
- return {name,kind,realm:level[3],talents,items,stats};
-}
-function loadProfile(html,source){
- const p=parseProfile(html);
- player=p;
- $("source").textContent=source;
- $("hero").textContent=p.name+" · 80 "+p.kind+" · "+p.realm;
- $("kind").value=p.kind;
- $("gear").replaceChildren();
- for(const i of p.items){
-   const div=document.createElement("div");
-   div.append(link(names.get(i.id)||"Item #"+i.id,"item="+i.id));
-   if(i.enchant)div.append(document.createElement("br"),"Enchant #"+i.enchant);
-   if(i.gems.length)div.append(document.createElement("br"),"Gem IDs "+i.gems.join(", "));
-   $("gear").append(div);
- }
- $("status").textContent="";
- $("importer").open=false;
- changeClass();
+const stats = "力量 敏捷 耐力 智力 精神 护甲 攻击强度 法术强度 命中等级 精准等级 暴击等级 急速等级 护甲穿透等级 防御等级 躲闪等级 招架等级 格挡等级 格挡值 每5秒回蓝 韧性等级".split(" ");
+const rows = new Map();
+const number = input => input.valueAsNumber || 0;
+function options(id, values){
+  $(id).replaceChildren(...values.map(value => new Option(value,value)));
 }
 function changeClass(){
- const k=$("kind").value;
- const list=classes[k];
- options("spec",list);
- if(k===player.kind){
-   for(const t of player.talents){
-     const opt=[...$("spec").options].find(o=>o.value===t.tree);
-     if(opt)opt.textContent=t.tree+" · "+t.points;
-   }
-   if(list.includes(player.talents[0]?.tree))$("spec").value=player.talents[0].tree;
- }
- changeSpec();
+  options("spec",classes[$("kind").value]);
+  changeSpec();
 }
 function changeSpec(){
- const s=$("spec").value,k=$("kind").value;
- options("role",s==="Protection"?["Tank"]:["Restoration","Holy","Discipline"].includes(s)?["Heal"]:
- s==="Blood"?["Tank","DPS"]:k==="Death Knight"||s==="Feral Combat"?["DPS","Tank"]:["DPS"]);
- guide();
+  const spec = $("spec").value;
+  const roles = spec==="防护" ? ["坦克"] :
+    ["神圣","戒律","恢复"].includes(spec) ? ["治疗"] :
+    spec==="野性战斗" || $("kind").value==="死亡骑士" ? ["输出","坦克"] : ["输出"];
+  options("role", roles);
+  arrange();
 }
-function guide(){
- const k=$("kind").value,s=$("spec").value,r=$("role").value;
- const tank=r==="Tank",heal=r==="Heal",bear=k==="Druid",hunter=k==="Hunter";
- const caster=heal||["Mage","Warlock","Priest"].includes(k)||["Balance","Elemental"].includes(s);
- const agile=bear||hunter||k==="Rogue";
- const armorPen=["Fury","Arms","Marksmanship","Combat","Feral Combat"].includes(s);
- const gem=tank?8:heal&&k==="Paladin"?2:caster?0:s==="Enhancement"?7:agile?5:4;
- $("gem").selectedIndex=gem;
- $("wrist").selectedIndex=tank?2:caster?0:1;
- const priorities=tank?(bear?"Use leather with agility, stamina and armor. Confirm Survival of the Fittest before relying on crit immunity.":"Check raid boss crit immunity first. Then compare stamina, armor and avoidance."):
- heal?({Discipline:"Spell power strengthens absorbs. Balance intellect and crit for mana and Divine Aegis.",
- Holy:k==="Paladin"?"Intellect supports sustained Holy Light casting. Look for haste and mana regeneration.":"Balance spell power, spirit and haste for raid healing.",
- Restoration:bear?"Build haste for shorter global cooldowns on HoTs, then spell power.":"Haste helps Chain Heal throughput. Keep enough mana regeneration for long fights."})[s]:
- caster?"Check spell hit with talents and raid debuffs, then compare spell power and haste. "+(s==="Fire"?"Crit fuels Hot Streak.":s==="Demonology"?"Spell power also helps Demonic Pact.":s==="Shadow"?"Haste speeds Vampiric Touch ticks with Shadowform.":""):
- "Check "+(hunter?"ranged hit":"special attack hit and expertise")+" before stacking "+Object.values(gems)[gem][0].toLowerCase()+". "+(armorPen?"Compare armor penetration at high gear levels. Avoid exceeding the cap.":s==="Assassination"?"Poison damage makes spell hit valuable.":"");
- $("build").textContent=s+" "+k+" · "+r;
- $("priority").textContent=priorities;
- const gear=tank?["Corroded Skeleton Key","Sindragosa's Flawless Fang"]:
- heal?["Solace of the Defeated",k==="Paladin"?"Meteorite Crystal":"Althor's Abacus"]:
- caster?["Charred Twilight Scale","Dislodged Foreign Object"]:
- ["Sharpened Twilight Scale",armorPen?"Deathbringer's Will":"Whispering Fanged Skull"];
- const tier={
-   Priest:s==="Shadow"?"Crimson Acolyte’s Regalia":"Crimson Acolyte’s Raiment",
-   Warrior:tank?"Ymirjar Lord’s Plate":"Ymirjar Lord’s Battlegear",
-   Paladin:heal?"Lightsworn Garb":tank?"Lightsworn Plate":"Lightsworn Battlegear",
-   Hunter:"Ahn’Kahar Blood Hunter’s Battlegear", Mage:"Bloodmage’s Regalia",
-   Rogue:"Shadowblade’s Battlegear", Warlock:"Dark Coven’s Regalia",
-   Druid:heal?"Lasherweave Garb":caster?"Lasherweave Regalia":"Lasherweave Battlegear",
-   Shaman:heal?"Frost Witch’s Garb":caster?"Frost Witch’s Regalia":"Frost Witch’s Battlegear",
-   "Death Knight":tank?"Scourgelord’s Plate":"Scourgelord’s Battlegear"
- };
- gear.unshift(tier[k].replaceAll("’","'"));
- $("suggest").replaceChildren(...gear.map(g=>{
-   const equipped=k===player.kind&&player.items.some(i=>names.get(i.id)===g);
-   return link(g+(equipped?" · equipped":""),"search?q="+encodeURIComponent(g));
- }));
- const st=player.stats;
- const fields=tank?["Stamina","Armor","Dodge",bear?"Agility":"Parry"]:caster?
- [heal?"Healing":"Power","Intellect","Haste",heal?"Spirit":"Hit rating"]:
- [agile?"Agility":"Strength","Power","Hit rating","Critical"];
- const metrics=fields.map(key=>[key==="Power"?(caster?"Spell power":"Attack power"):key,st[key]?.at(caster?-1:hunter?0:["Power","Hit rating","Critical"].includes(key)?1:0)]);
- metrics.push(["Gems",player.items.reduce((n,i)=>n+i.gems.length,0)],["Enchants",player.items.filter(i=>i.enchant).length]);
- $("stats").replaceChildren(...metrics.map(([key,v])=>{
-   const d=document.createElement("div"),n=document.createElement("strong");
-   n.textContent=v??"—";d.append(key,n);return d;
- }));
- $("stats").hidden=k!==player.kind;
- $("inventory").hidden=k!==player.kind;
- $("note").textContent=k!==player.kind?"Preview only · switch back to "+player.kind+" to see character stats.":"Equipped profile stats · changing the build only changes the guide and which stats are shown.";
- preview();
+function priorities(){
+  const c=$("kind").value, s=$("spec").value, r=$("role").value;
+  if(r==="坦克"){
+    if(c==="德鲁伊") return "耐力 护甲 敏捷 躲闪等级 精准等级 命中等级";
+    return "耐力 护甲 防御等级 躲闪等级 招架等级 "+(c==="死亡骑士"?"精准等级":"格挡等级 格挡值");
+  }
+  if(r==="治疗") return (c==="圣骑士"?"智力 法术强度":"法术强度 智力")+" 急速等级 暴击等级 每5秒回蓝 精神";
+  if(["法师","牧师","术士"].includes(c)||["元素","平衡"].includes(s))
+    return "法术强度 命中等级 急速等级 暴击等级 智力 精神";
+  const main=["猎人","潜行者","德鲁伊","萨满祭司"].includes(c)?"敏捷":"力量";
+  return main+" 攻击强度 命中等级 "+(c==="猎人"?"":"精准等级 ")+
+    (["射击","战斗","武器","狂怒","野性战斗"].includes(s)?"护甲穿透等级 暴击等级 急速等级":"暴击等级 急速等级 护甲穿透等级");
 }
-function preview(){
- const totals=new Map();
- for(const [[label,v],count] of [[gems[$("gem").value],Math.max(0,Math.min(30,Math.floor(+$("count").value)))],[enchants[$("wrist").value],1]]){
-   if(v*count)totals.set(label,(totals.get(label)||0)+v*count);
- }
- $("gain").textContent=[...totals].map(([key,v])=>"+"+v+" "+key).join(" · ")||"No change";
+function arrange(){
+  $("title").textContent=["kind","spec","role"].map(id=>$(id).value).join(" · ");
+  const order=new Set([...priorities().split(" "),...stats]);
+  $("rows").replaceChildren(...Array.from(order,key=>rows.get(key).element));
 }
-function report(e){$("status").textContent=e.message}
-$("apply").onclick=()=>{try{loadProfile($("raw").value,"IMPORTED PROFILE")}catch(e){report(e)}};
-$("file").onchange=async e=>{
- try{loadProfile(await e.target.files[0].text(),"IMPORTED PROFILE")}catch(e){report(e)}
+function refresh(){
+  let gains=0, losses=0;
+  for(const {a,b,out} of rows.values()){
+    const x=number(a), y=number(b), max=Math.max(1,x,y);
+    a.style.setProperty("--fill",100*x/max+"%");
+    b.style.setProperty("--fill",100*y/max+"%");
+    const d=y-x;
+    out.value=d>0?"+"+d:d===0?"—":String(d);
+    out.className=d>0?"up":d<0?"down":"";
+    if(d>0)gains++;
+    if(d<0)losses++;
+  }
+  $("summary").textContent="换装后　"+gains+" 项提高　"+losses+" 项降低";
+}
+function fill(left={},right={}){
+  $("a").value=left.name||"";
+  $("b").value=right.name||"";
+  for(const [key,{a,b}] of rows){
+    a.value=left[key]??"";
+    b.value=right[key]??"";
+  }
+  refresh();
+}
+function example(){
+  const [first,second,third,fourth]=priorities().split(" ");
+  fill({name:"霜纹指环（示例）",[first]:80,[second]:72,[third]:40,[fourth]:56},
+       {name:"暮光指环（示例）",[first]:96,[second]:63,[third]:52,[fourth]:56});
+}
+function swap(a,b){[a.value,b.value]=[b.value,a.value]}
+$("swap").onclick=()=>{
+  swap($("a"),$("b"));
+  for(const {a,b} of rows.values())swap(a,b);
+  refresh();
 };
-$("lookup").onsubmit=async e=>{
- e.preventDefault();
- try{
-   const url=$("url").value.trim();
-   const match=url.match(/^https:\/\/armory\.warmane\.com\/character\/([a-z]{2,12})\/(Icecrown|Lordaeron|Blackrock|Onyxia)\/profile\/?$/i);
-   if(url&&!match)throw Error("Use a Warmane character profile URL.");
-   const path="/character/"+(match?.[1]||$("who").value)+"/"+(match?.[2]||$("realm").value)+"/profile";
-   if(!proxy){
-     window.open("https://armory.warmane.com"+path,"_blank","noopener");
-     $("importer").open=true;
-     return;
-   }
-   $("status").textContent="Reading Warmane profile…";
-   $("go").disabled=true;
-   const res=await fetch(proxy+path,{signal:AbortSignal.timeout(15000)});
-   if(!res.ok)throw Error("Warmane lookup unavailable. Try importing the profile source.");
-   loadProfile(await res.text(),"WARMANE PROFILE");
- }catch(e){report(e)}finally{$("go").disabled=false}
-};
+$("demo").onclick=example;
+$("clear").onclick=()=>fill();
+for(const key of stats){
+  const element=document.createElement("div");
+  element.className="row";
+  const label=document.createElement("span");
+  label.textContent=key;
+  const [a,b]=["当前装备","候选装备"].map(prefix=>{
+    const input=document.createElement("input");
+    input.type="number";
+    input.inputMode="numeric";
+    input.min="0";
+    input.placeholder="0";
+    input.setAttribute("aria-label",prefix+" "+key);
+    input.oninput=()=>{
+      if(input.value) input.value=Math.max(0,Math.trunc(number(input)));
+      refresh();
+    };
+    return input;
+  });
+  const out=document.createElement("output");
+  element.append(label,a,b,out);
+  rows.set(key,{element,a,b,out});
+}
 options("kind",Object.keys(classes));
-options("gem",Object.keys(gems));
-options("wrist",Object.keys(enchants));
 $("kind").onchange=changeClass;
 $("spec").onchange=changeSpec;
-$("role").onchange=guide;
-for(const id of ["gem","count","wrist"])$(id).oninput=preview;
-if(proxy)$("go").textContent="Load character";
-loadProfile(profileSample,"SAMPLE · 19 DEC 2026");
+$("role").onchange=arrange;
+changeClass();
+example();
