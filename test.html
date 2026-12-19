@@ -5,11 +5,14 @@ document.querySelector("iframe").onload=function(){
   const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
   const set=(id,value)=>{get(id).value=value;get(id).onchange()};
   try{
+    const data=this.contentWindow.eval("items");
+    assert(data.length===6382 && new Set(data.map(i=>i[0])).size===data.length,"catalog");
+    assert(data.every(i=>i[1] && i[3]>=187 && i[3]<=284 && Object.entries(i[5]).every(([k,v])=>+k>=0 && +k<=20 && Number.isFinite(v))),"data");
     assert(d.documentElement.scrollWidth<=360,"mobile overflow");
     const delta=()=>d.querySelector("output").value;
-    assert(delta()==="+16","sample");
+    assert(delta()==="+25","sample");
     get("swap").click();
-    assert(delta()==="-16","swap");
+    assert(delta()==="-25","swap");
     get("clear").click();
     const input=d.querySelector("#rows input");
     input.value=75;input.oninput();
@@ -21,7 +24,7 @@ document.querySelector("iframe").onload=function(){
         set("spec",s.value);
         for(const r of get("role").options){
           set("role",r.value);
-          assert(get("rows").children.length===20 && input.value==="75","preserve");
+          assert(get("rows").children.length===21 && input.value==="75","preserve");
           count++;
         }
       }
@@ -30,7 +33,23 @@ document.querySelector("iframe").onload=function(){
     set("kind","德鲁伊");set("spec","野性战斗");set("role","坦克");
     assert(get("rows").firstChild.firstChild.textContent==="耐力","tank");
     set("kind","牧师");get("demo").click();
-    assert(delta()==="+16" && get("role").value==="治疗","healer");
+    assert(delta()==="—" && get("role").value==="治疗","healer");
+    const search=q=>{get("query").value=q;get("query").oninput()};
+    set("lang","zh");
+    search("影之哀伤");
+    d.querySelector(".result button").click();
+    assert(get("a").value==="影之哀伤","zh search");
+    search("Glorenzelg");assert(d.querySelector(".result"),"English search");
+    set("lang","en");
+    assert(get("a").value==="Shadowmourne" && get("role").selectedOptions[0].text==="Healer","translation");
+    assert(d.documentElement.scrollWidth<=360,"English overflow");
+    search("51255");
+    d.querySelector(".result button:last-child").click();
+    assert(delta()==="+185","spell power");
+    set("slot","手指");
+    assert(!d.querySelector(".result"),"slot");
+    set("lang","zh");
+    assert(get("b").value==="神圣血色侍僧头巾" && delta()==="+185","preserve");
     document.querySelector("pre").textContent="PASS";
   }catch(e){document.querySelector("pre").textContent=e.stack}
 };
