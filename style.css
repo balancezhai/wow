@@ -95,3 +95,7 @@ button:disabled{opacity:.5;cursor:default}
 #bodySlots{background-size:32% auto,cover;background-position:center 33%,center}
 @media(max-width:800px){#bodySlots{background-size:auto 68%,cover}}
 @media(max-width:550px){#bodySlots{background-size:31% auto,cover}.bar{padding:10px;flex-wrap:wrap}#lootList{height:286px}}
+#iccModes{grid-column:1/-1;display:grid;grid-template-columns:.65fr repeat(4,1fr);gap:4px}
+#iccModes button{margin:0;padding:8px 0;font-size:clamp(11px,1.5vw,13px)}
+.filters:has(#difficulty[hidden]) #findLoot{grid-column:1/-1}
+@media(min-width:801px){.filters:has(#difficulty[hidden])~#lootList{height:246px}}

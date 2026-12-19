@@ -9,7 +9,10 @@ const cn={};
 const bosses="Algalon the Observer|Anub'arak|Anub'Rekhan|Argent Crusade Tribute Chest|Auriaya|Blood Prince Council|Blood-Queen Lana'thel|Deathbringer Saurfang|Faction Champions|Festergut|Flame Leviathan|Freya|General Vezax|Gluth|Gothik the Harvester|Grand Widow Faerlina|Grobbulus|Halion|Heigan the Unclean|Hodir|Icecrown Gunship Battle|Ignis the Furnace Master|Instructor Razuvious|Kel'Thuzad|Kologarn|Lady Deathwhisper|Loatheb|Lord Jaraxxus|Lord Marrowgar|Maexxna|Malygos|Mimiron|Noth the Plaguebringer|Onyxia|Patchwerk|Professor Putricide|Razorscale|Rotface|Sapphiron|Sartharion|Sindragosa|Thaddius|The Beasts of Northrend|The Four Horsemen|The Iron Council|The Lich King|The Twin Val'kyr|Thorim|Trash|Trash Mobs|Valithria Dreamwalker|XT-002 Deconstructor|Yogg-Saron".split("|");
 "观察者奥尔加隆|阿努巴拉克|阿努布雷坎|银色北伐军贡品箱|欧尔莉亚|鲜血王子议会|鲜血女王兰娜瑟尔|死亡使者萨鲁法尔|阵营冠军|烂肠|烈焰巨兽|弗蕾亚|维扎克斯将军|格拉斯|收割者戈提克|黑女巫法琳娜|格罗布鲁斯|海里昂|肮脏的希尔盖|霍迪尔|冰冠冰川炮舰战|掌炉者伊格尼斯|教官拉苏维奥斯|克尔苏加德|科隆加恩|亡语者女士|洛欧塞布|加拉克苏斯大王|玛洛加尔领主|迈克斯纳|玛里苟斯|米米尔隆|药剂师诺斯|奥妮克希亚|帕奇维克|普崔塞德教授|锋鳞|腐面|萨菲隆|萨塔里奥|辛达苟萨|塔迪乌斯|诺森德猛兽|天启四骑士|钢铁议会|巫妖王|瓦格里双子|托里姆|小怪|小怪|踏梦者瓦莉瑟瑞娅|XT-002拆解者|尤格萨隆".split("|").forEach((v,i)=>cn[bosses[i]]=v);
 const bossName=b=>en?b:cn[b]||b;
-const mode=d=>({1:L("人数未标注","Unspecified"),3:L("10 人","10-player"),4:L("10 人英雄","10 heroic"),5:L("25 人","25-player"),6:L("25 人英雄","25 heroic")})[d];
+const mode=(d,z)=>{
+ if(z===4812)return ({3:L("10 人普通","10 Normal"),4:L("10 人英雄","10 Heroic"),5:L("25 人普通","25 Normal"),6:L("25 人英雄","25 Heroic")})[d];
+ return ({1:L("人数未标注","Unspecified"),3:L("10 人","10-player"),4:L("10 人英雄","10 heroic"),5:L("25 人","25-player"),6:L("25 人英雄","25 heroic")})[d];
+};
 const types=[[1],[2],[3],[16],[5,20],[9],[10],[6],[7],[8],[11],[11],[12],[12],[13,17,21],[13,14,22,23],[15,25,26,28]];
 const names=()=>L("头部|颈部|肩部|背部|胸部|腕部|手部|腰部|腿部|脚部|戒指 1|戒指 2|饰品 1|饰品 2|主手|副手|远程 / 圣物","Head|Neck|Shoulders|Back|Chest|Wrists|Hands|Waist|Legs|Feet|Ring 1|Ring 2|Trinket 1|Trinket 2|Main hand|Off hand|Ranged / Relic").split("|");
 const paths=["M4 19V10a8 8 0 0 1 16 0v9l-5 2v-8l4-2H5l4 2v8Z","M3 3Q12 30 21 3M8 16l4 6 4-6-4-4Z","M2 16Q6 2 15 6l7 9-5 4-8-5Z","M9 3h6l6 18-9-3-9 3Z","M3 6l5-3 4 5 4-5 5 3-4 7v8H7v-8Z","M4 4l16 3-5 14-10-2ZM5 10l13 3","M7 21l-5-9 4-1 2 3V4h3v5-7h3v7-5h3v6-3h3v9l-4 5Z","M2 8h20v8H2ZM9 6h6v12H9Z","M5 3h14l2 18h-6l-3-11-3 11H3Z","M6 3h10v11l6 4v3H4Z","M9 7a7 7 0 1 0 6 0M8 5l4-3 4 3-4 5Z",10,"M5 4h14v5l-7 12-7-12ZM5 9h14",12,"M3 21l6-6m-5-4 9 9M8 14 18 3h3v4L11 17","M12 2 3 6q0 12 9 16 9-4 9-16ZM12 3v18","M4 3q29 9 0 18ZM2 12h20l-4-3m4 3-4 3"];
@@ -99,7 +102,25 @@ function choices(id,pairs){
 function zoneLoot(){return catalog.filter(r=>!+$("raid").value||r.z===+$("raid").value)}
 function filters(){
  const pool=zoneLoot();
- choices("difficulty",[[0,L("全部难度","All modes")],...[...new Set(pool.map(r=>r.d))].sort().map(d=>[d,mode(d)])]);
+ choices("difficulty",[[0,L("全部难度","All modes")],...[...new Set(pool.map(r=>r.d))].sort().map(d=>[d,mode(d,+$("raid").value)])]);
+ const icc=$("raid").value==="4812";
+ $("difficulty").hidden=icc;
+ $("iccModes").hidden=!icc;
+ $("iccModes").setAttribute("aria-label",L("冰冠堡垒难度","Icecrown Citadel difficulty"));
+ $("iccModes").replaceChildren();
+ if(icc){
+   for(const option of $("difficulty").options){
+     const button=node("button",option.value==="0"?L("全部","All"):option.text);
+     button.dataset.mode=option.value;
+     button.setAttribute("aria-pressed",option.selected);
+     button.onclick=()=>{
+       $("difficulty").value=option.value;
+       filters();
+       $("iccModes").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+     };
+     $("iccModes").append(button);
+   }
+ }
  choices("boss",[["",L("全部首领","All bosses")],...[...new Set(pool.filter(matchesMode).map(r=>r.b))].sort().map(b=>[b,bossName(b)])]);
  listLoot();
 }
@@ -118,7 +139,7 @@ function listLoot(){
    const title=node("b",itemName(item));
    title.prepend(node("em",item[3]));
    const raid=zones.find(zone=>zone[0]===z);
-   const source=(!$("raid").value||$("raid").value==="0"?raid[en?2:1]+" · ":"")+bossName(b)+" · "+mode(d)+" · #"+item[0];
+   const source=(!$("raid").value||$("raid").value==="0"?raid[en?2:1]+" · ":"")+bossName(b)+" · "+mode(d,z)+" · #"+item[0];
    const details=Object.entries(item[5]).map(([i,v])=>tr(stats[i])+" "+v).join(" · ");
    btn.append(title,node("small",source),node("span",details||L("没有可汇总的固定属性","No supported static stats")));
    if((active===14&&item[4]===17&&kit[15])||(active===15&&kit[14]?.[4]===17))

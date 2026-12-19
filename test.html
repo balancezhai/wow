@@ -13,7 +13,15 @@ document.querySelector("iframe").onload=function(){
     const slot=i=>d.querySelector('[data-slot="'+i+'"]').click();
     const wear=i=>d.querySelector('[data-id="'+i+'"]').click();
     const value=i=>d.querySelector('[data-stat="'+i+'"] strong').textContent;
-    set("difficulty","6");set("boss","The Lich King");
+    set("lang","zh");set("boss","The Lich King");
+    const ids=[51801,51941,50070,50730];
+    ["10 人普通","10 人英雄","25 人普通","25 人英雄"].forEach((label,i)=>{
+      const button=d.querySelector('[data-mode="'+(3+i)+'"]');
+      assert(button.textContent===label,"ICC mode label");
+      button.click();
+      assert(get("boss").value==="The Lich King","preserve boss");
+      assert(ids.filter(id=>d.querySelector('[data-id="'+id+'"]')).join()===String(ids[i]),label);
+    });
     wear(50730);assert(value(0)==="198","2H");
     set("boss","");slot(15);wear(50729);
     assert(value(0)==="102" && value(17)==="259","offhand");
