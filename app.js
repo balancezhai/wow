@@ -98,16 +98,88 @@ const slots="全部部位|头部|颈部|肩部||胸部|腰部|腿部|脚部|腕�
 "All slots|Head|Neck|Shoulder||Chest|Waist|Legs|Feet|Wrist|Hands|Finger|Trinket|One-hand|Shield|Ranged|Back|Two-hand|||Chest|Main hand|Off hand|Held in off hand||Thrown|Ranged||Relic".split("|").forEach((v,i)=>english[slots[i]]=v);
 const selected={a:null,b:null};
 const itemName=item=>en?item[1]:item[2]||item[1];
-const info=item=>tr(slots[item[4]])+" · "+(en?"ilvl ":"装等 ")+item[3]+" · #"+item[0];
+const armorSlots=new Set([1,3,5,6,7,8,9,10,20]);
+const armorName=code=>(en?["All armor","Cloth","Leather","Mail","Plate"]:["全部护甲","布甲","皮甲","锁甲","板甲"])[code];
+function armorFilter(id,visible,update){
+  const group=$(id);
+  group.hidden=!visible;
+  if(!visible)return 0;
+  group.setAttribute("aria-label",en?"Armor type":"护甲类型");
+  const selected=Number(group.dataset.selected||0);
+  for(const code of [0,4,3,2,1]){
+    let button=group.querySelector('[data-armor="'+code+'"]');
+    if(!button){
+      button=document.createElement("button");
+      button.type="button";
+      button.dataset.armor=code;
+      button.onclick=()=>{
+        group.dataset.selected=code;
+        update();
+      };
+      group.append(button);
+    }
+    button.textContent=armorName(code);
+    button.setAttribute("aria-pressed",selected===code);
+  }
+  return selected;
+}
+const itemGS=item=>gearScore.item(item,$("kind").value==="猎人");
+function weaponSpeed(item){
+  return item?.[9]?(item[9]/1000).toFixed(2)+(en?" s":" 秒"):"—";
+}
+function speedLabel(item){
+  return item?.[9]?" · "+(en?"Base speed ":"基础速度 ")+weaponSpeed(item):"";
+}
+const info=item=>tr(slots[item[4]])+(item[7]?" · "+armorName(item[7]):"")+" · "+(en?"ilvl ":"装等 ")+item[3]+speedLabel(item)+" · "+itemGS(item)+" GS · #"+item[0];
+const socketNames={
+  1:["多彩","Meta"],2:["红","Red"],4:["黄","Yellow"],8:["蓝","Blue"],14:["棱彩","Prismatic"]
+};
+function socketLabel(colors){
+  if(!colors.length)return en?"No sockets":"无插孔";
+  return (en?"Sockets · ":"插孔 · ")+colors.map(c=>socketNames[c][+en]).join(" / ");
+}
+function socketStrip(colors,compact=false,summary=false){
+  const strip=document.createElement("span");
+  strip.className="sockets"+(compact?" compact":"");
+  const label=socketLabel(colors);
+  strip.title=label;
+  strip.setAttribute("role","img");
+  strip.setAttribute("aria-label",label);
+  if(!compact)strip.append(!colors.length?label:summary?
+    (en?"Total sockets ":"全身插孔 ")+colors.length:(en?"Sockets":"插孔"));
+  for(const c of summary?new Set(colors):colors){
+    const badge=document.createElement("i");
+    badge.dataset.color=c;
+    if(!compact)badge.textContent=socketNames[c][+en]+(summary?" ×"+colors.filter(v=>v===c).length:"");
+    strip.append(badge);
+  }
+  return strip;
+}
 function showItems(){
   const details=[];
   for(const side of ["a","b"]){
     const item=selected[side];
     if(!item)continue;
     $(side).value=itemName(item);
-    details.push(side.toUpperCase()+" · "+itemName(item)+" · "+info(item));
+    const line=document.createElement("div");
+    line.append(side.toUpperCase()+" · "+itemName(item)+" · "+info(item),socketStrip(item[6]));
+    line.dataset.tipItem=item[0];
+    line.tabIndex=0;
+    appendEffects(line,item);
+    details.push(line);
   }
-  $("equipped").textContent=details.join("　/　");
+  $("equipped").replaceChildren(...details);
+  const {a,b}=selected;
+  const row=$("speedRow");
+  row.hidden=!a?.[9]&&!b?.[9];
+  const delta=a?.[9]&&b?.[9]?b[9]-a[9]:null;
+  const change=delta===null?"—":delta===0?(en?"Same":"相同"):
+    (delta<0?(en?"Faster ":"快 "):(en?"Slower ":"慢 "))+(Math.abs(delta)/1000).toFixed(2)+(en?" s":" 秒");
+  row.replaceChildren(...[en?"Base speed":"基础速度",weaponSpeed(a),weaponSpeed(b),change].map(value=>{
+    const cell=document.createElement("span");
+    cell.textContent=value;
+    return cell;
+  }));
 }
 function equip(side,item){
   selected[side]=item;
@@ -125,18 +197,21 @@ const index=items.map(item=>({item,text:normalize(item[1]+" "+(item[2]||""))})).
 function search(){
   const q=normalize($("query").value),slot=$("slot").value,result=$("results");
   result.replaceChildren();
-  if(!q && slot===slots[0]){
+  const armor=armorFilter("compareArmor",slot===slots[0]||armorSlots.has(slots.indexOf(slot)),search);
+  if(!q && slot===slots[0] && !armor){
     result.textContent=en?items.length+" items · ilvl 187–284 · Search by name or ID":items.length+" 件装备 · 装等 187–284 · 搜索后点击 A 或 B 填入属性";
     return;
   }
-  const matches=index.filter(({item,text})=>(slot===slots[0]||slot===slots[item[4]])&&
+  const matches=index.filter(({item,text})=>(!armor||item[7]===armor)&&(slot===slots[0]||slot===slots[item[4]])&&
     (/^#?\d+$/.test(q)?String(item[0])===q.replace("#",""):text.includes(q)));
   result.textContent=en?"Showing "+Math.min(50,matches.length)+" of "+matches.length+" matches":"找到 "+matches.length+" 件，显示前 "+Math.min(50,matches.length)+" 件";
   for(const {item} of matches.slice(0,50)){
     const div=document.createElement("div"),desc=document.createElement("span"),name=document.createElement("b");
     div.className="result";
+    div.dataset.tipItem=item[0];
     name.textContent=itemName(item);
-    desc.append(name,info(item));
+    desc.append(name,info(item),socketStrip(item[6]));
+    appendEffects(desc,item);
     div.append(desc);
     for(const side of ["a","b"]){
       const button=document.createElement("button");
@@ -178,7 +253,7 @@ function language(){
 }
 options("kind",Object.keys(classes));
 options("slot",[...new Set(slots.filter(Boolean))]);
-$("kind").onchange=changeClass;
+$("kind").onchange=()=>{changeClass();showItems();search()};
 $("spec").onchange=changeSpec;
 $("role").onchange=arrange;
 $("slot").onchange=search;

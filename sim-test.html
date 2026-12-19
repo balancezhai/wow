@@ -1,0 +1,24 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="log">loading</pre>
+<script src="bis.js"></script><script src="combat.js"></script><script src="sim-engine.js"></script>
+<script>
+const log=document.getElementById("log");
+const profiles=["战士武器","战士狂怒","圣骑士惩戒","猎人野兽控制","猎人射击","猎人生存","潜行者战斗","潜行者刺杀","潜行者敏锐","牧师暗影","死亡骑士鲜血","死亡骑士冰霜","死亡骑士邪恶","萨满祭司元素","萨满祭司增强","法师奥术","法师火焰","法师冰霜","术士痛苦","术士恶魔学识","术士毁灭","德鲁伊平衡","德鲁伊野性战斗"];
+const kinds=["德鲁伊","猎人","法师","圣骑士","牧师","潜行者","萨满祭司","术士","战士","死亡骑士"];
+const queue=[80,83].flatMap(level=>profiles.map(key=>({level,key})));
+const results=[];let w,key,level,failed=false;
+function next(){
+ log.textContent=results.join("; ");
+ if(!queue.length){log.textContent+="\n"+(failed?"FAIL":"PASS")+" DONE";w.terminate();return}
+ ({key,level}=queue.shift());
+ const kind=kinds.find(k=>key.startsWith(k)),spec=key.slice(kind.length);
+ const gear=(bisSets[key==="死亡骑士鲜血"?"死亡骑士邪恶":key]).ids.map(id=>id?{id}:{});
+ w.postMessage({kind,spec,race:[6,3,5,5,5,5,2,5,5,5][kinds.indexOf(kind)],gear,buffed:level===83,level,armor:level===83?10643:10000,seconds:180,iterations:5});
+}
+function init(){w=startEngine(r=>{
+ if(r.ready){next();return}
+ if(r.error||!(r.avg>0))failed=true;
+ results.push(level+" "+key+" "+(r.error||Math.round(r.avg)));
+ if(r.error){w.terminate();init()}else next()
+})}
+init();
+</script>

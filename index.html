@@ -24,14 +24,39 @@
 </section>
 <nav><button id="planTab" aria-pressed="true">团本配装</button><button id="compareTab" aria-pressed="false">装备比较</button></nav>
 <div id="planner">
+<section id="bisBox">
+<div class="bar"><b id="bisTitle"></b><button id="bisToggle" aria-controls="bisDetails" aria-expanded="false"></button></div>
+<div id="bisDetails" hidden>
+<div class="bisTools"><select id="side"></select><label id="legendOption"><input type="checkbox" id="noLegend"><span id="legendText"></span></label><label><input type="checkbox" id="replaceGems"><span id="replaceGemsText"></span></label><label><input type="checkbox" id="bisBuckle"><span id="bisBuckleText"></span></label><label><input type="checkbox" id="bisSmith"><span id="bisSmithText"></span></label><button id="bisAll"></button><a id="bisGuide" target="_blank" rel="noopener">Icy Veins ↗</a></div>
+<p id="bisHint"></p>
+<div id="bisList"></div>
+</div>
+</section>
+<section id="combat">
+<div class="bar"><b id="combatTitle">DPS</b><button id="simulate" type="button"></button></div>
+<div id="combatInputs">
+<label><span></span><select id="targetLevel"><option>80</option><option>83</option></select></label>
+<label><span></span><input id="targetArmor" type="number" min="0" max="50000" required value="10000"></label>
+<label><span></span><select id="duration"><option>60</option><option selected>180</option><option>300</option></select></label>
+<label><span></span><select id="runs"><option>10</option><option selected>50</option><option>200</option></select></label>
+<label><span></span><select id="race"></select></label>
+<label><span></span><select id="buffs"><option value="solo"></option><option value="raid"></option></select></label>
+</div>
+<div id="combatResult" role="status"></div>
+<details><summary id="simInfo"></summary><p id="simNote"></p><a href="https://github.com/wowsims/wotlk" target="_blank" rel="noopener">WoWSims WotLK ↗</a></details>
+</section>
+<section id="ratingGuide">
+<div class="bar"><b id="ratingTitle"></b><small id="ratingHelp"></small></div>
+<div id="ratingCards"></div><p id="ratingNotes"></p>
+</section>
 <div class="workbench">
 <section class="paper">
 <div class="bar"><b id="outfit"></b><div><button id="undoKit"></button><button id="resetKit"></button></div></div>
-<div id="bodySlots"></div>
+<div class="gs-panel" role="status"><b id="gsLabel"></b><strong id="gsTotal"></strong><span id="gsDelta"></span><small id="gsNote"></small></div><div id="bodySlots"></div><div id="kitSockets"></div>
 </section>
 <section class="loot">
 <div class="bar"><b id="activeSlot"></b><button id="removeSlot"></button></div>
-<div class="filters"><div id="iccModes" role="group" hidden></div><select id="raid"></select><select id="difficulty"></select><select id="boss"></select><input id="findLoot" type="search"></div>
+<div id="activeEffects"></div><div id="enchantPanel" hidden></div><div id="gemPanel" hidden></div><div class="filters"><div class="armor-filter" id="raidArmor" role="group" hidden></div><div id="iccModes" role="group" hidden></div><select id="raid"></select><select id="difficulty"></select><select id="boss"></select><input id="findLoot" type="search"></div>
 <div id="recent" aria-live="polite"></div><div id="countLoot"></div>
 <div id="lootList"></div>
 </section>
@@ -43,7 +68,7 @@
 <div class="toolbar"><b id="title"></b><div><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
 <div class="search">
 <input id="query" type="search" autocomplete="off">
-<select id="slot"></select>
+<select id="slot"></select><div class="armor-filter" id="compareArmor" role="group"></div>
 <div id="results"></div>
 </div>
 <div class="row names">
@@ -53,10 +78,11 @@
 <button id="swap" title="交换两件装备">⇄ 交换</button>
 </div>
 <div id="equipped"></div><div class="row labels"><span>属性</span><span>当前装备 A</span><span>候选装备 B</span><span>变化 B − A</span></div>
+<div class="row" id="speedRow" hidden></div>
 <div id="rows"></div>
 <div class="summary" aria-live="polite" id="summary"></div>
 </section>
 <p class="hint">只比较装备面板数值，空白按 0 计算。切换专精会调整属性顺序，已输入的数据会保留。数据库来自 AzerothCore，仅计入表中支持的固定属性，不含触发、套装、宝石、附魔或随机属性。</p>
 </main>
-<script src="items.js"></script><script src="app.js"></script><script src="raids.js"></script><script src="planner.js"></script>
+<script src="items.js"></script><script src="effects.js"></script><script src="effect-view.js"></script><script src="gearscore.js"></script><script src="app.js"></script><script src="raids.js"></script><script src="portraits.js"></script><script src="gems.js"></script><script src="enchant-data.js"></script><script src="enchants.js"></script><script src="gem-panel.js"></script><script src="bis-gems.js"></script><script src="bis.js"></script><script src="combat.js"></script><script src="thresholds.js"></script><script src="simulation.js"></script><script src="planner.js"></script>
 </body></html>

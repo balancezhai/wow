@@ -22,13 +22,28 @@ $items = foreach($line in [IO.File]::ReadLines((Join-Path $Source 'forge-item_te
   }
   if([int]$v[55]){$stats['5']=[int]$v[55]}
   if($v[101] -match "^'(?:\\.|[^'\\])*',(.+)$"){
-    $block=[int](($Matches[1] -split ',')[9])
+    $tail=$Matches[1] -split ','
+    $block=[int]$tail[9]
+    $sockets=@(foreach($n in 16,18,20){
+      $color=[int]$tail[$n]
+      if($color){$color}
+    })
     if($block){$stats['17']+=$block}
   }
+  else{throw "Invalid description for $id"}
   if([int]$v[62] -gt 0 -and [double]$v[50] -gt 0){
     $stats['20']=[math]::Round(500*([double]$v[49]+[double]$v[50])/[int]$v[62],1)
   }
-  ConvertTo-Json -InputObject @([int]$id,$name,$zh[$id],$level,[int]$v[12],$stats) -Compress -Depth 4
+  # Only wearable armor slots. Cloaks use the cloth subclass regardless of wearer.
+  $armor=0
+  if([int]$v[12] -in 1,3,5,6,7,8,9,10,20){
+    $armor=[int]($line.Split(',')[2])
+    if($armor -notin 1,2,3,4){$armor=0}
+  }
+  $row=@([int]$id,$name,$zh[$id],$level,[int]$v[12],$stats,$sockets,$armor,[int]$v[6])
+  # The weapon delay column stores milliseconds per attack.
+  if($stats.Contains('20')){$row+=[int]$v[62]}
+  ConvertTo-Json -InputObject $row -Compress -Depth 4
 }
 if($items.Count -lt 1000){throw 'Incomplete data'}
 [IO.File]::WriteAllText((Join-Path $PSScriptRoot 'items.js'),"// Adapted from AzerothCore item_template and item_template_locale. See DATA-LICENSE.txt and README.md.`nconst items = [`n"+($items -join ",`n")+"`n];`n")

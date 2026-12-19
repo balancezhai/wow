@@ -1,0 +1,70 @@
+﻿<!doctype html><meta charset="utf-8"><pre id="log">loading</pre>
+<iframe src="index.html?test=1" width="360" height="780"></iframe>
+<script>
+document.querySelector("iframe").onload=async function(){
+ const log=document.getElementById("log"),d=this.contentDocument,$=id=>d.getElementById(id);
+ const assert=(b,m)=>{if(!b)throw Error(m)};
+ const set=(id,v,ev="input")=>{$(id).value=v;$(id).dispatchEvent(new Event(ev,{bubbles:true}))};
+ async function run(){
+   $("simulate").click();
+   for(let i=0;i<500;i++){
+     await new Promise(resolve=>setTimeout(resolve,100));
+     const value=$("combatResult").querySelector("strong");
+     if(value){log.textContent+=" "+value.textContent;return value.textContent}
+     if(!/Cancel|取消/.test($("simulate").textContent))throw Error($("combatResult").textContent);
+   }
+   throw Error("timeout");
+ }
+ try{
+   set("lang","zh","change");
+   set("kind","战士","change");
+   $("resetKit").click();
+   assert($("simulate").disabled,"empty");
+   $("bisAll").click();
+   assert($("targetLevel").value==="80" && !$("simulate").disabled,"target");
+   const base=await run();
+   assert(d.documentElement.scrollWidth<=360,"mobile");
+   const socket=d.querySelector('[data-socket="0"]');socket.value=socket.value==="40111"?40112:40111;socket.onchange();
+   assert(!$("combatResult").querySelector("strong"),"clear stale result");
+   assert(await run()!==base,"gem effect");
+   assert($("combatResult").children.length===5,"compare");
+   $("undoKit").click();assert(await run()===base,"reproducible");
+   set("enchant",3827,"change");assert(await run()!==base,"weapon enchant");
+   set("enchant",3789,"change");assert(await run()!==base,"berserking");
+   set("enchant",0,"change");
+   d.querySelector('[data-slot="7"]').click();
+   const sockets=()=>d.querySelectorAll("[data-socket]").length;
+   const count=sockets();$("punchSocket").click();assert(sockets()===count+1,"belt");
+   const extra=d.querySelector('[data-socket="'+count+'"]');extra.value=40111;extra.onchange();
+   assert(await run()!==base,"buckle gem");
+   $("punchSocket").click();assert(sockets()===count,"remove buckle");
+   d.querySelector('[data-slot="14"]').click();
+   d.querySelector('[data-slot="5"]').click();
+   const wrist=sockets();$("punchSocket").click();
+   const extraWrist=d.querySelector('[data-socket="'+wrist+'"]');extraWrist.value=40111;extraWrist.onchange();
+   assert(await run()!==base,"blacksmith gem DPS");
+   $("punchSocket").click();
+   d.querySelector('[data-slot="2"]').click();set("enchant",3835,"change");
+   assert(await run()!==base,"inscription DPS");
+   set("enchant",0,"change");assert(await run()===base,"profession reset");
+   d.querySelector('[data-slot="14"]').click();
+   set("targetLevel","83");assert(await run()!==base,"target level");
+   set("buffs","raid");await run();
+   set("lang","en","change");assert($("combatResult").textContent.includes("Mean DPS"),"English");
+   set("kind","牧师","change");assert($("simulate").disabled,"healer");
+   const metric=k=>d.querySelector('[data-metric="'+k+'"]');
+   const check=(k,n)=>assert(+metric(k)?.dataset.target===n,k+" expected "+n+" got "+metric(k)?.dataset.target);
+   const choose=(c,s)=>{set("kind",c,"change");set("spec",s,"change")};
+   choose("战士","狂怒");set("race",5);$("bisAll").click();
+   check("hit",164);check("whiteHit",787);check("expertise",214);check("offExpertise",189);
+   assert(+metric("crit").dataset.value>=+metric("crit").dataset.target,"ungemmed reference");
+   set("race",2);check("hit",132);set("targetLevel",80);check("hit",33);
+   choose("法师","奥术");set("race",5);set("targetLevel",83);set("buffs","raid");
+   check("spellHit",210);set("buffs","solo");check("spellHit",289);
+   set("spec","火焰","change");check("spellHit",446);
+   choose("猎人","射击");set("race",3);check("hit",197);assert(!metric("expertise"),"ranged");
+   choose("德鲁伊","恢复");set("buffs","raid");check("gcd",856);assert(!metric("spellHit"),"heal");
+   log.textContent+=" PASS DONE";
+ }catch(e){log.textContent+=" "+e.stack+" DONE"}
+};
+</script>

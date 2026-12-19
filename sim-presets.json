@@ -1,0 +1,288 @@
+﻿{
+ "战士武器": {
+  "n": "warrior",
+  "apl": "arms",
+  "talentsString": "3022032023335100102012213231251-305-2033",
+  "glyphs": {
+   "major1": "GlyphOfRending",
+   "major2": "GlyphOfMortalStrike",
+   "major3": "GlyphOfExecution",
+   "minor1": "GlyphOfThunderClap",
+   "minor2": "GlyphOfCommand",
+   "minor3": "GlyphOfShatteringThrow"
+  }
+ },
+ "战士狂怒": {
+  "n": "warrior",
+  "apl": "fury",
+  "talentsString": "32002301233-305053000520310053120500351",
+  "glyphs": {
+   "major1": "GlyphOfWhirlwind",
+   "major2": "GlyphOfHeroicStrike",
+   "major3": "GlyphOfExecution",
+   "minor1": "GlyphOfCommand",
+   "minor2": "GlyphOfShatteringThrow",
+   "minor3": "GlyphOfCharge"
+  }
+ },
+ "圣骑士惩戒": {
+  "n": "retribution_paladin",
+  "apl": "default",
+  "talentsString": "050501-05-05232051203331302133231331",
+  "glyphs": {
+   "major1": "GlyphOfSealOfVengeance",
+   "major2": "GlyphOfJudgement",
+   "major3": "GlyphOfReckoning",
+   "minor1": "GlyphOfSenseUndead",
+   "minor2": "GlyphOfLayOnHands",
+   "minor3": "GlyphOfBlessingOfKings"
+  }
+ },
+ "猎人野兽控制": {
+  "n": "hunter",
+  "apl": "bm",
+  "talentsString": "51200201505112243120531251-025305101",
+  "glyphs": {
+   "major1": "GlyphOfBestialWrath",
+   "major2": "GlyphOfSteadyShot",
+   "major3": "GlyphOfSerpentSting",
+   "minor1": "GlyphOfFeignDeath",
+   "minor2": "GlyphOfRevivePet",
+   "minor3": "GlyphOfMendPet"
+  }
+ },
+ "猎人射击": {
+  "n": "hunter",
+  "apl": "mm",
+  "talentsString": "502-025335101030013233135031051-5000032",
+  "glyphs": {
+   "major1": "GlyphOfSerpentSting",
+   "major2": "GlyphOfSteadyShot",
+   "major3": "GlyphOfExplosiveTrap",
+   "minor1": "GlyphOfFeignDeath",
+   "minor2": "GlyphOfRevivePet",
+   "minor3": "GlyphOfMendPet"
+  }
+ },
+ "猎人生存": {
+  "n": "hunter",
+  "apl": "sv",
+  "talentsString": "-005305101-5000032500033330531135301331",
+  "glyphs": {
+   "major1": "GlyphOfSerpentSting",
+   "major2": "GlyphOfExplosiveTrap",
+   "major3": "GlyphOfKillShot",
+   "minor1": "GlyphOfFeignDeath",
+   "minor2": "GlyphOfRevivePet",
+   "minor3": "GlyphOfMendPet"
+  }
+ },
+ "潜行者战斗": {
+  "n": "rogue",
+  "apl": "combat",
+  "talentsString": "00532010414-0252051000035015223100501251",
+  "glyphs": {
+   "major1": "GlyphOfKillingSpree",
+   "major2": "GlyphOfTricksOfTheTrade",
+   "major3": "GlyphOfRupture"
+  }
+ },
+ "潜行者刺杀": {
+  "n": "rogue",
+  "apl": "mutilate",
+  "talentsString": "005303104352100520103331051-005005003-502",
+  "glyphs": {
+   "major1": "GlyphOfMutilate",
+   "major2": "GlyphOfTricksOfTheTrade",
+   "major3": "GlyphOfHungerForBlood"
+  }
+ },
+ "潜行者敏锐": {
+  "n": "rogue",
+  "apl": "combat",
+  "talentsString": "30532010114--5022012030321121350115031151",
+  "glyphs": {
+   "major1": "GlyphOfEviscerate",
+   "major2": "GlyphOfRupture",
+   "major3": "GlyphOfTricksOfTheTrade"
+  }
+ },
+ "牧师暗影": {
+  "n": "shadow_priest",
+  "apl": "default",
+  "talentsString": "05032031--325023051223010323151301351",
+  "glyphs": {
+   "major1": "GlyphOfShadow",
+   "major2": "GlyphOfMindFlay",
+   "major3": "GlyphOfDispersion",
+   "minor1": "GlyphOfFortitude",
+   "minor2": "GlyphOfShadowProtection",
+   "minor3": "GlyphOfShadowfiend"
+  }
+ },
+ "死亡骑士鲜血": {
+  "n": "deathknight",
+  "apl": "blood_dps",
+  "talentsString": "2305120530003303231023001351--2302003050032",
+  "glyphs": {
+   "major1": "GlyphOfDancingRuneWeapon",
+   "major2": "GlyphOfDeathStrike",
+   "major3": "GlyphOfDisease",
+   "minor1": "GlyphOfHornOfWinter",
+   "minor2": "GlyphOfPestilence",
+   "minor3": "GlyphOfRaiseDead"
+  }
+ },
+ "死亡骑士冰霜": {
+  "n": "deathknight",
+  "apl": "frost_uh_pesti",
+  "talentsString": "01-32002350342203012300033101351-230200305003",
+  "glyphs": {
+   "major1": "GlyphOfObliterate",
+   "major2": "GlyphOfFrostStrike",
+   "major3": "GlyphOfDisease",
+   "minor1": "GlyphOfHornOfWinter",
+   "minor2": "GlyphOfPestilence",
+   "minor3": "GlyphOfRaiseDead"
+  }
+ },
+ "死亡骑士邪恶": {
+  "n": "deathknight",
+  "apl": "uh_2h_ss",
+  "talentsString": "-320050500002-2302003350032052000150013133151",
+  "glyphs": {
+   "major1": "GlyphOfTheGhoul",
+   "major2": "GlyphOfIcyTouch",
+   "major3": "GlyphOfDarkDeath",
+   "minor1": "GlyphOfHornOfWinter",
+   "minor2": "GlyphOfPestilence",
+   "minor3": "GlyphOfRaiseDead"
+  }
+ },
+ "萨满祭司元素": {
+  "n": "elemental_shaman",
+  "apl": "default",
+  "talentsString": "0533001523213351322301351-005050031",
+  "glyphs": {
+   "major1": "GlyphOfFlametongueWeapon",
+   "major2": "GlyphOfTotemOfWrath",
+   "major3": "GlyphOfLightningBolt",
+   "minor1": "GlyphOfThunderstorm",
+   "minor2": "GlyphOfWaterShield",
+   "minor3": "GlyphOfGhostWolf"
+  }
+ },
+ "萨满祭司增强": {
+  "n": "enhancement_shaman",
+  "apl": "phase_3",
+  "talentsString": "053030152-30505003105001333031131131051",
+  "glyphs": {
+   "major1": "GlyphOfFireNova",
+   "major2": "GlyphOfFlametongueWeapon",
+   "major3": "GlyphOfFeralSpirit"
+  }
+ },
+ "法师奥术": {
+  "n": "mage",
+  "apl": "arcane",
+  "talentsString": "23000513310033015032310250532-03-023303001",
+  "glyphs": {
+   "major1": "GlyphOfArcaneBlast",
+   "major2": "GlyphOfArcaneMissiles",
+   "major3": "GlyphOfMoltenArmor",
+   "minor1": "GlyphOfSlowFall",
+   "minor2": "GlyphOfFrostWard",
+   "minor3": "GlyphOfBlastWave"
+  }
+ },
+ "法师火焰": {
+  "n": "mage",
+  "apl": "fire",
+  "talentsString": "23002303310003-0055030012303330053120300351",
+  "glyphs": {
+   "major1": "GlyphOfFireball",
+   "major2": "GlyphOfMoltenArmor",
+   "major3": "GlyphOfLivingBomb",
+   "minor1": "GlyphOfArcaneIntellect",
+   "minor2": "GlyphOfSlowFall"
+  }
+ },
+ "法师冰霜": {
+  "n": "mage",
+  "apl": "frost",
+  "talentsString": "23000503110003--0533030310233100030152231351",
+  "glyphs": {
+   "major1": "GlyphOfFrostbolt",
+   "major2": "GlyphOfEternalWater",
+   "major3": "GlyphOfMoltenArmor",
+   "minor1": "GlyphOfSlowFall",
+   "minor2": "GlyphOfFrostWard",
+   "minor3": "GlyphOfBlastWave"
+  }
+ },
+ "术士痛苦": {
+  "n": "warlock",
+  "apl": "affliction",
+  "talentsString": "2350002030023510253500331151--550000051",
+  "glyphs": {
+   "major1": "GlyphOfQuickDecay",
+   "major2": "GlyphOfLifeTap",
+   "major3": "GlyphOfHaunt",
+   "minor1": "GlyphOfSouls",
+   "minor2": "GlyphOfDrainSoul",
+   "minor3": "GlyphOfSubjugateDemon"
+  }
+ },
+ "术士恶魔学识": {
+  "n": "warlock",
+  "apl": "demo",
+  "talentsString": "-203203301035012530135201351-550000052",
+  "glyphs": {
+   "major1": "GlyphOfLifeTap",
+   "major2": "GlyphOfQuickDecay",
+   "major3": "GlyphOfFelguard",
+   "minor1": "GlyphOfSouls",
+   "minor2": "GlyphOfDrainSoul",
+   "minor3": "GlyphOfSubjugateDemon"
+  }
+ },
+ "术士毁灭": {
+  "n": "warlock",
+  "apl": "destro",
+  "talentsString": "-03310030003-05203205210331051335230351",
+  "glyphs": {
+   "major1": "GlyphOfConflagrate",
+   "major2": "GlyphOfLifeTap",
+   "major3": "GlyphOfIncinerate",
+   "minor1": "GlyphOfSouls",
+   "minor2": "GlyphOfDrainSoul",
+   "minor3": "GlyphOfSubjugateDemon"
+  }
+ },
+ "德鲁伊平衡": {
+  "n": "balance_druid",
+  "apl": "p4_starfire_glyph",
+  "talentsString": "5102223115331303213305311031--205003012",
+  "glyphs": {
+   "major1": "GlyphOfFocus",
+   "major2": "GlyphOfInsectSwarm",
+   "major3": "GlyphOfStarfall",
+   "minor1": "GlyphOfTyphoon",
+   "minor2": "GlyphOfUnburdenedRebirth",
+   "minor3": "GlyphOfTheWild"
+  }
+ },
+ "德鲁伊野性战斗": {
+  "n": "feral_druid",
+  "apl": "default",
+  "talentsString": "-543202132322010053120030310511-203503012",
+  "glyphs": {
+   "major1": "GlyphOfOmenOfClarity",
+   "major2": "GlyphOfSavageRoar",
+   "major3": "GlyphOfShred",
+   "minor1": "GlyphOfDash",
+   "minor2": "GlyphOfTheWild",
+   "minor3": "GlyphOfUnburdenedRebirth"
+  }
+ }
+}
