@@ -1,0 +1,10 @@
+deploy-pages:
+  stage: deploy
+  image: alpine:3.22
+  script:
+    - mkdir -p public
+    - cp index.html style.css sample.js app.js public/
+  pages:
+    publish: public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
