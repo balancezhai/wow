@@ -1,14 +1,31 @@
-﻿<!doctype html><meta charset="utf-8"><iframe src="index.html" width="360"></iframe><pre>Waiting</pre>
+﻿<!doctype html><meta charset="utf-8"><iframe src="index.html?test=1" width="360"></iframe><pre>Waiting</pre>
 <script>
 document.querySelector("iframe").onload=function(){
   const d=this.contentDocument, get=id=>d.getElementById(id);
   const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
-  const set=(id,value)=>{get(id).value=value;get(id).onchange()};
+  const set=(id,value)=>{get(id).value=value;get(id).dispatchEvent(new Event("change"))};
   try{
     const data=this.contentWindow.eval("items");
     assert(data.length===6382 && new Set(data.map(i=>i[0])).size===data.length,"catalog");
     assert(data.every(i=>i[1] && i[3]>=187 && i[3]<=284 && Object.entries(i[5]).every(([k,v])=>+k>=0 && +k<=20 && Number.isFinite(v))),"data");
     assert(d.documentElement.scrollWidth<=360,"mobile overflow");
+    assert(d.querySelectorAll("#bodySlots button").length===17,"slots");
+    const slot=i=>d.querySelector('[data-slot="'+i+'"]').click();
+    const wear=i=>d.querySelector('[data-id="'+i+'"]').click();
+    const value=i=>d.querySelector('[data-stat="'+i+'"] strong').textContent;
+    set("difficulty","6");set("boss","The Lich King");
+    wear(50730);assert(value(0)==="198","2H");
+    set("boss","");slot(15);wear(50729);
+    assert(value(0)==="102" && value(17)==="259","offhand");
+    slot(14);wear(50730);assert(value(17)==="0","remove shield");
+    slot(12);set("difficulty","5");wear(50362);
+    assert(value(12)==="155" && value(0)==="198","combined");
+    set("lang","en");
+    assert(get("activeSlot").textContent.includes("Trinket") && value(0)==="198","planner language");
+    get("removeSlot").click();assert(value(12)==="0","unequip");
+    for(const z of get("raid").options){set("raid",z.value);assert(get("boss").options.length>1,"bosses")}
+    get("resetKit").click();assert(value(0)==="0","reset");
+    get("undoKit").click();assert(value(0)==="198" && get("recent").textContent.includes("+198"),"undo");set("lang","zh");get("compareTab").click();
     const delta=()=>d.querySelector("output").value;
     assert(delta()==="+25","sample");
     get("swap").click();

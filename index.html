@@ -22,7 +22,24 @@
 <label>天赋专精<select id="spec"></select></label>
 <label>角色定位<select id="role"></select></label>
 </section>
-<section class="compare" aria-label="装备属性对比">
+<nav><button id="planTab" aria-pressed="true">团本配装</button><button id="compareTab" aria-pressed="false">装备比较</button></nav>
+<div id="planner">
+<div class="workbench">
+<section class="paper">
+<div class="bar"><b id="outfit"></b><div><button id="undoKit"></button><button id="resetKit"></button></div></div>
+<div id="bodySlots"></div>
+</section>
+<section class="loot">
+<div class="bar"><b id="activeSlot"></b><button id="removeSlot"></button></div>
+<div class="filters"><select id="raid"></select><select id="difficulty"></select><select id="boss"></select><input id="findLoot" type="search"></div>
+<div id="recent" aria-live="polite"></div><div id="countLoot"></div>
+<div id="lootList"></div>
+</section>
+</div>
+<section class="totals"><div class="bar"><b id="totalTitle"></b><span id="change" role="status"></span></div><div id="numbers"></div></section>
+<p id="limits" class="hint"></p>
+</div>
+<section hidden class="compare" aria-label="装备属性对比">
 <div class="toolbar"><b id="title"></b><div><button id="demo">载入示例</button><button id="clear">清空</button></div></div>
 <div class="search">
 <input id="query" type="search" autocomplete="off">
@@ -41,5 +58,5 @@
 </section>
 <p class="hint">只比较装备面板数值，空白按 0 计算。切换专精会调整属性顺序，已输入的数据会保留。数据库来自 AzerothCore，仅计入表中支持的固定属性，不含触发、套装、宝石、附魔或随机属性。</p>
 </main>
-<script src="items.js"></script><script src="app.js"></script>
+<script src="items.js"></script><script src="app.js"></script><script src="raids.js"></script><script src="planner.js"></script>
 </body></html>
